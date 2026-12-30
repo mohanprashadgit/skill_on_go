@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteRule ^create-order$ create-order.php [L]
+RewriteRule ^verify-payment$ verify-payment.php [L]
+
+<Files "config.php">
+  Require all denied
+</Files>

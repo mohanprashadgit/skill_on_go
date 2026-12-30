@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Catcher — Mini Arcade Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at top, #1f1647, #0b081a);
+      color: white;
+    }
+    .game-wrap { width: min(460px, 100%); text-align: center; }
+    .hud { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 800; font-size: 14px; }
+    .hud span { background: rgba(255,255,255,.1); padding: 6px 12px; border-radius: 99px; }
+    canvas {
+      width: 100%; height: auto; background: #120d29; border-radius: 20px;
+      border: 2px solid #5b3df5; display: block; touch-action: none;
+    }
+    .controls { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+    button {
+      background: linear-gradient(135deg, #5b3df5, #ff6b2c); color: white; border: 0;
+      padding: 10px 20px; border-radius: 99px; font-weight: 800; cursor: pointer;
+    }
+    p { font-size: 12px; color: #b7b0d6; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <div class="hud">
+      <span>Score: <b id="score">0</b></span>
+      <span>Lives: <b id="lives">❤️❤️❤️</b></span>
+      <span>Best: <b id="best">0</b></span>
+    </div>
+    <canvas id="cv" width="420" height="460"></canvas>
+    <div class="controls">
+      <button id="startBtn">Start / Restart Game</button>
+    </div>
+    <p>Move with <b>Mouse / Touch</b> or <b>← → Arrow Keys</b>. Catch ⭐ (+10), avoid ☄️!</p>
+  </div>
+  <script>
+    const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+    let paddle = { x: 170, w: 80, h: 14 }, items = [], score = 0, lives = 3, running = false, best = Number(localStorage.getItem("sog_best") || 0);
+    document.getElementById("best").textContent = best;
+
+    function reset() {
+      paddle.x = 170; items = []; score = 0; lives = 3; running = true;
+      updateHud();
+    }
+    function updateHud() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("lives").textContent = "❤️".repeat(Math.max(0, lives)) || "💀";
+      if (score > best) { best = score; localStorage.setItem("sog_best", best); document.getElementById("best").textContent = best; }
+    }
+    function setX(clientX) {
+      const r = cv.getBoundingClientRect();
+      const x = ((clientX - r.left) / r.width) * cv.width;
+      paddle.x = Math.max(0, Math.min(cv.width - paddle.w, x - paddle.w / 2));
+    }
+    cv.addEventListener("mousemove", e => setX(e.clientX));
+    cv.addEventListener("touchmove", e => { e.preventDefault(); setX(e.touches[0].clientX); }, { passive: false });
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 28);
+      if (e.key === "ArrowRight") paddle.x = Math.min(cv.width - paddle.w, paddle.x + 28);
+    });
+    document.getElementById("startBtn").onclick = reset;
+
+    let frame = 0;
+    function loop() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // Paddle
+      ctx.fillStyle = "#c6ff85";
+      ctx.beginPath(); ctx.roundRect(paddle.x, cv.height - 28, paddle.w, paddle.h, 8); ctx.fill();
+
+      if (running) {
+        frame++;
+        if (frame % Math.max(20, 42 - Math.floor(score / 40)) === 0) {
+          items.push({ x: 20 + Math.random() * (cv.width - 40), y: -15, bad: Math.random() < 0.3, speed: 2.8 + Math.min(4, score / 80) });
+        }
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.speed;
+          ctx.fillText(it.bad ? "☄️" : "⭐", it.x, it.y);
+          if (it.y > cv.height - 34 && it.y < cv.height - 10 && it.x > paddle.x - 10 && it.x < paddle.x + paddle.w + 10) {
+            if (it.bad) lives--; else score += 10;
+            items.splice(i, 1); updateHud();
+            if (lives <= 0) running = false;
+          } else if (it.y > cv.height + 20) {
+            items.splice(i, 1);
+          }
+        }
+      } else {
+        ctx.fillStyle = "rgba(18,13,41,.75)";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = "white"; ctx.textAlign = "center";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(lives <= 0 ? "Game Over!" : "Star Catcher Arcade", cv.width / 2, 200);
+        ctx.font = "15px sans-serif"; ctx.fillStyle = "#c6ff85";
+        ctx.fillText("Click Start / Restart to play", cv.width / 2, 236);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

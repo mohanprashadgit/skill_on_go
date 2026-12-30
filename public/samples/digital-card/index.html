@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Digital Business Card — Vibe Coding Sample</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --text: #102042;
+      --muted: #526282;
+      --accent: #2563eb;
+      --pill: #e0ecff;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #151e32;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --pill: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: .25s;
+    }
+    .card {
+      width: min(460px, 100%);
+      background: var(--card);
+      border-radius: 26px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(15, 35, 90, .14);
+      position: relative;
+    }
+    .mode {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--pill); color: var(--text); border: 0;
+      padding: 7px 12px; border-radius: 99px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .avatar {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: white; display: grid; place-items: center;
+      font-size: 30px; font-weight: 900; margin-bottom: 16px;
+    }
+    h1 { font-size: 26px; margin-bottom: 4px; }
+    .sub { color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+    p { color: var(--muted); font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .skills span {
+      background: var(--pill); color: var(--accent);
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      text-align: center; text-decoration: none; padding: 11px; border-radius: 12px;
+      font-weight: 750; font-size: 13px; border: 1px solid rgba(37,99,235,.25); color: var(--text);
+    }
+    .btn.primary { background: var(--accent); color: white; border: 0; grid-column: span 2; cursor: pointer; }
+    .toast { margin-top: 12px; font-size: 13px; color: #10b981; font-weight: 700; text-align: center; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <article class="card">
+    <button class="mode" id="modeBtn">Dark Mode</button>
+    <div class="avatar">AK</div>
+    <h1>Aarav Karthik</h1>
+    <div class="sub">B.Tech AI &amp; Data Science • Aspiring Software Developer</div>
+    <p>Passionate about building practical web apps and AI tools. Currently shipping full-stack projects with React, Supabase, and Google Antigravity.</p>
+    <div class="skills">
+      <span>Python</span><span>Generative AI</span><span>Machine Learning</span><span>React.js</span><span>Supabase</span>
+    </div>
+    <div class="btns">
+      <a class="btn" href="https://github.com" target="_blank" rel="noreferrer">GitHub Profile</a>
+      <a class="btn" href="https://linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+      <button class="btn primary" id="contactBtn">Copy Contact Email</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </article>
+  <script>
+    const modeBtn = document.getElementById("modeBtn");
+    modeBtn.onclick = () => {
+      document.body.classList.toggle("dark");
+      modeBtn.textContent = document.body.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+    };
+    document.getElementById("contactBtn").onclick = () => {
+      document.getElementById("toast").textContent = "Copied: aarav.dev@example.com (Sample Card)";
+    };
+  </script>
+</body>
+</html>

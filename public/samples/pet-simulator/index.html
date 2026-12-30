@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelPaws — Interactive Pet Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 18px;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: linear-gradient(135deg, #fff5eb 0%, #ede7ff 100%);
+      color: #1f1b3a;
+    }
+    .card {
+      width: min(440px, 100%); background: white; border-radius: 28px;
+      padding: 28px; box-shadow: 0 22px 50px rgba(45, 25, 110, .14); text-align: center;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .lvl { background: #ede7ff; color: #5b3df5; padding: 5px 12px; border-radius: 99px; font-weight: 800; font-size: 12px; }
+    .stage {
+      background: linear-gradient(180deg, #f8f5ff 0%, #fff4e6 100%);
+      border-radius: 22px; padding: 26px 16px; margin: 14px 0; position: relative;
+    }
+    .bubble {
+      display: inline-block; background: white; border: 1px solid #e6dff9;
+      padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    }
+    .pet {
+      font-size: 86px; line-height: 1; display: inline-block; cursor: pointer;
+      animation: bounce 1.8s infinite ease-in-out; user-select: none;
+    }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .pet-picker { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+    .pet-picker button {
+      border: 1px solid #e4def7; background: white; border-radius: 10px;
+      padding: 5px 10px; font-size: 18px; cursor: pointer;
+    }
+    .pet-picker button.active { border-color: #5b3df5; background: #ede7ff; }
+    .bars { display: grid; gap: 10px; text-align: left; margin: 16px 0 20px; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 750; margin-bottom: 4px; }
+    .track { height: 10px; background: #f1effa; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 99px; transition: width .3s; }
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .actions button {
+      border: 0; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer;
+      transition: transform .15s;
+    }
+    .actions button:hover { transform: translateY(-2px); }
+    .b-feed { background: #ffe8d6; color: #c2410c; }
+    .b-play { background: #ede7ff; color: #5b3df5; }
+    .b-sleep { background: #e0f2fe; color: #0369a1; }
+    .b-pet { background: #dcfce7; color: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <strong style="font-size:18px">PixelPaws Simulator</strong>
+      <span class="lvl" id="lvl">Lv. 1 • 0 XP</span>
+    </div>
+    <div class="stage">
+      <div class="bubble" id="bubble">Hi! Tap me or feed me a treat!</div><br/>
+      <div class="pet" id="pet">🐶</div>
+      <div class="pet-picker">
+        <button class="active" onclick="pickPet('🐶', this)">🐶</button>
+        <button onclick="pickPet('🐱', this)">🐱</button>
+        <button onclick="pickPet('🦊', this)">🦊</button>
+        <button onclick="pickPet('🐼', this)">🐼</button>
+      </div>
+    </div>
+    <div class="bars">
+      <div><div class="bar-row"><span>Hunger</span><span id="vHunger">80%</span></div><div class="track"><div class="fill" id="bHunger" style="background:#f97316"></div></div></div>
+      <div><div class="bar-row"><span>Happiness</span><span id="vHappy">85%</span></div><div class="track"><div class="fill" id="bHappy" style="background:#5b3df5"></div></div></div>
+      <div><div class="bar-row"><span>Energy</span><span id="vEnergy">75%</span></div><div class="track"><div class="fill" id="bEnergy" style="background:#0ea5e9"></div></div></div>
+    </div>
+    <div class="actions">
+      <button class="b-feed" onclick="act('feed')">🍖 Feed</button>
+      <button class="b-play" onclick="act('play')">🎾 Play</button>
+      <button class="b-sleep" onclick="act('sleep')">😴 Nap</button>
+      <button class="b-pet" onclick="act('pet')">💚 Cuddle</button>
+    </div>
+  </div>
+  <script>
+    const state = { hunger: 80, happy: 85, energy: 75, xp: 0 };
+    const clamp = (v) => Math.max(0, Math.min(100, v));
+    function render(msg) {
+      if (msg) document.getElementById("bubble").textContent = msg;
+      document.getElementById("vHunger").textContent = state.hunger + "%";
+      document.getElementById("bHunger").style.width = state.hunger + "%";
+      document.getElementById("vHappy").textContent = state.happy + "%";
+      document.getElementById("bHappy").style.width = state.happy + "%";
+      document.getElementById("vEnergy").textContent = state.energy + "%";
+      document.getElementById("bEnergy").style.width = state.energy + "%";
+      const lv = Math.floor(state.xp / 50) + 1;
+      document.getElementById("lvl").textContent = `Lv. ${lv} • ${state.xp} XP`;
+    }
+    window.pickPet = (emoji, btn) => {
+      document.getElementById("pet").textContent = emoji;
+      document.querySelectorAll(".pet-picker button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render("New buddy joined!");
+    };
+    window.act = (type) => {
+      if (type === "feed") { state.hunger = clamp(state.hunger + 20); state.energy = clamp(state.energy + 5); state.xp += 10; render("Yum! That was delicious!"); }
+      if (type === "play") {
+        if (state.energy < 15) return render("Too sleepy to play! Take a nap.");
+        state.happy = clamp(state.happy + 22); state.energy = clamp(state.energy - 15); state.hunger = clamp(state.hunger - 10); state.xp += 15; render("Woohoo! Best game ever!");
+      }
+      if (type === "sleep") { state.energy = clamp(state.energy + 30); state.hunger = clamp(state.hunger - 8); state.xp += 8; render("Zzz... Feeling recharged!"); }
+      if (type === "pet") { state.happy = clamp(state.happy + 12); state.xp += 5; render("Hehe! Loves the head pats!"); }
+    };
+    document.getElementById("pet").onclick = () => act("pet");
+    setInterval(() => {
+      state.hunger = clamp(state.hunger - 2);
+      state.happy = clamp(state.happy - 1);
+      state.energy = clamp(state.energy - 1);
+      render(state.hunger < 25 ? "I'm getting hungry!" : null);
+    }, 3500);
+    render();
+  </script>
+</body>
+</html>

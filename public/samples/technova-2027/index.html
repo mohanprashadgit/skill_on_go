@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHNOVA 2027 — College Technical Symposium</title>
+  <style>
+    :root {
+      --bg: #0c0820;
+      --card: #161133;
+      --accent: #7c5cff;
+      --accent2: #00d4ff;
+      --text: #f4f2ff;
+      --muted: #b4add6;
+    }
+    body.gold {
+      --bg: #0c0b09;
+      --card: #191611;
+      --accent: #f5b922;
+      --accent2: #ffd966;
+      --text: #fffaf0;
+      --muted: #c8bfa8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at 80% 10%, rgba(124,92,255,.22), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background .3s;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(12,8,32,.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .wrap { width: min(1080px, 92%); margin: auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; gap: 12px; flex-wrap: wrap; }
+    .logo { font-weight: 900; font-size: 20px; letter-spacing: -.03em; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #090617; border: 0; padding: 10px 18px; border-radius: 99px;
+      font-weight: 800; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,.1); color: var(--text); border: 1px solid rgba(255,255,255,.2);
+      padding: 8px 14px; border-radius: 99px; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .hero { text-align: center; padding: 64px 0 44px; }
+    .tag { display: inline-block; padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--accent2); font-size: 12px; font-weight: 700; margin-bottom: 14px; }
+    h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.05; margin-bottom: 14px; }
+    .hero p { color: var(--muted); max-width: 580px; margin: 0 auto 26px; }
+    .countdown { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 26px 0; }
+    .cd-box { background: var(--card); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 14px 20px; min-width: 84px; }
+    .cd-box strong { display: block; font-size: 28px; color: var(--accent); }
+    .cd-box span { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    section { padding: 44px 0; }
+    h2 { font-size: 28px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 18px; padding: 22px; transition: transform .2s, border-color .2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card small { color: var(--accent2); font-weight: 700; text-transform: uppercase; font-size: 11px; }
+    .card h3 { margin: 8px 0; font-size: 19px; }
+    .card p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+    .fee { display: inline-block; background: rgba(255,255,255,.09); padding: 4px 10px; border-radius: 99px; font-weight: 800; font-size: 13px; color: var(--accent); }
+    form {
+      background: var(--card); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px; padding: 26px; max-width: 620px; margin: auto; display: grid; gap: 14px;
+    }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: var(--text); font-size: 14px;
+    }
+    option { background: #161133; color: white; }
+    .msg { padding: 14px; border-radius: 12px; background: rgba(0,212,255,.14); border: 1px solid var(--accent2); font-weight: 700; display: none; }
+    footer { text-align: center; padding: 28px 0; color: var(--muted); font-size: 13px; border-top: 1px solid rgba(255,255,255,.08); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="logo">TECH<span>NOVA</span> 2027</div>
+      <div class="nav-links">
+        <a href="#events">Events</a>
+        <a href="#register">Register</a>
+        <button class="btn-ghost" id="themeBtn">Switch to Black &amp; Gold</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="tag">National Level Technical Symposium • Built in Day 1 Live Demo</span>
+      <h1>TECHNOVA 2027</h1>
+      <p>Compete in AI Prompt Battles, Web Sprints, Debugging Arenas &amp; Design Challenges with students across colleges.</p>
+      <div class="countdown" id="cd"></div>
+      <a href="#register" class="btn">Register Now — ₹299</a>
+    </section>
+
+    <section id="events">
+      <h2>Technical &amp; Non-Technical Events</h2>
+      <div class="grid">
+        <div class="card">
+          <small>Technical</small>
+          <h3>AI Vibe-Build Sprint</h3>
+          <p>Ship a working web app from a surprise problem statement in 60 minutes using AI.</p>
+          <span class="fee">Fee: ₹299</span>
+        </div>
+        <div class="card">
+          <small>Technical</small>
+          <h3>Bug Buster Arena</h3>
+          <p>Hunt down hidden logic &amp; API bugs faster than anyone else on the leaderboard.</p>
+          <span class="fee">Fee: ₹299</span>
+        </div>
+        <div class="card">
+          <small>Technical</small>
+          <h3>Paper &amp; Prototype Pitch</h3>
+          <p>Present your AI or full-stack project live in front of industry judges.</p>
+          <span class="fee">Fee: ₹299</span>
+        </div>
+        <div class="card">
+          <small>Non-Technical</small>
+          <h3>Tech Meme &amp; Quiz Showdown</h3>
+          <p>Fast-paced buzzer trivia and creative tech storytelling for teams of two.</p>
+          <span class="fee">Fee: ₹299</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="register">
+      <h2 style="text-align:center">Student Registration</h2>
+      <form id="regForm">
+        <input id="name" required placeholder="Student Full Name" />
+        <input id="regno" required placeholder="Register Number (e.g. 21AD042)" />
+        <input id="dept" required placeholder="Department & Year (e.g. AI & DS — 3rd Year)" />
+        <select id="event">
+          <option>AI Vibe-Build Sprint (₹299)</option>
+          <option>Bug Buster Arena (₹299)</option>
+          <option>Paper &amp; Prototype Pitch (₹299)</option>
+          <option>Tech Meme &amp; Quiz Showdown (₹299)</option>
+        </select>
+        <button class="btn" type="submit">Confirm Registration (Sample)</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>TECHNOVA 2027 • Sample Built with SkillOnGo Vibe Coding Day 1 Prompt</footer>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      document.body.classList.toggle("gold");
+      themeBtn.textContent = document.body.classList.contains("gold")
+        ? "Switch to Purple & Blue"
+        : "Switch to Black & Gold";
+    };
+
+    const target = Date.now() + 18 * 86400000;
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("cd").innerHTML =
+        [["Days", d], ["Hours", h], ["Mins", m], ["Secs", s]]
+          .map(([l, v]) => `<div class="cd-box"><strong>${String(v).padStart(2, "0")}</strong><span>${l}</span></div>`)
+          .join("");
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    document.getElementById("regForm").onsubmit = (e) => {
+      e.preventDefault();
+      const n = document.getElementById("name").value.trim();
+      const ev = document.getElementById("event").value;
+      const msg = document.getElementById("msg");
+      msg.style.display = "block";
+      msg.textContent = `Registration confirmed for ${n} in ${ev}! Pass ID: TN27-${Math.floor(1000 + Math.random() * 9000)}`;
+      e.target.reset();
+    };
+  </script>
+</body>
+</html>

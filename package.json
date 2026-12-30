@@ -1,0 +1,30 @@
+{
+  "name": "skillongo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@e965/xlsx": "https://registry.npmjs.org/@e965/xlsx/-/xlsx-0.20.3.tgz",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase": "^13.5.1",
+    "gsap": "^3.15.1",
+    "jspdf": "^4.2.1",
+    "lenis": "^1.3.32",
+    "lucide-react": "^0.540.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.0",
+    "pg": "^8.23.1",
+    "razorpay": "^2.9.9",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "vite": "^7.2.0"
+  }
+}

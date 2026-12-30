@@ -1,0 +1,184 @@
+.project-fan .fan-stage .fan-card {
+  transition: transform .36s cubic-bezier(.2,.8,.25,1), translate .3s cubic-bezier(.2,.8,.25,1),
+    scale .3s cubic-bezier(.2,.8,.25,1), filter .2s, box-shadow .3s;
+}
+
+.fan-card-title {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  padding: 24px 8px 9px;
+  color: white;
+  background: linear-gradient(transparent, #090e1dee 70%);
+  font-size: clamp(.65rem, 1.2vw, .88rem);
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: 0;
+  transition: opacity .18s;
+  pointer-events: none;
+}
+
+.fan-card:focus-visible .fan-card-title { opacity: 1; }
+.fan-card:focus-visible { outline: 2px solid var(--phase-accent); outline-offset: 3px; }
+
+.fan-card-tools {
+  position: absolute;
+  inset: 7px auto auto 7px;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.fan-card-tools .tool-mark {
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--phase-surface);
+}
+.fan-card-tools .tool-mark img { width: clamp(12px, 1.5vw, 19px); height: auto; }
+
+@media (hover: hover) and (pointer: fine) {
+  .project-fan .fan-deck:has(.fan-card:hover) .fan-card:not(:hover) { filter: brightness(.78); }
+  .project-fan .fan-card:hover .fan-card-title { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-fan .fan-stage .fan-card:hover {
+    translate: -50% -6% 12px;
+    scale: 1.045;
+    box-shadow: 0 16px 36px #090e1d70;
+  }
+}
+
+body:has(.fan-dialog[open]) { overflow: hidden; }
+
+.fan-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(720px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--phase-ink);
+  background: transparent;
+  overflow: visible;
+  text-align: left;
+}
+
+.fan-dialog::backdrop {
+  background: #080e25a0;
+  backdrop-filter: blur(5px);
+}
+
+.fan-dialog-panel {
+  display: grid;
+  grid-template-columns: minmax(0, .76fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  padding: 14px;
+  border: 1px solid var(--phase-edge);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--phase-surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 66px #050a2360;
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.fan-dialog-art,
+.fan-morph {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  background: #e4e9f5;
+  border-radius: 14px;
+}
+
+.fan-dialog-art { width: 100%; height: 100%; min-height: 0; }
+.fan-morph { position: fixed; z-index: 2; transform-origin: top left; pointer-events: none; }
+
+.fan-dialog-copy { position: relative; min-width: 0; padding: 8px 8px 8px 0; }
+
+.fan-dialog-copy h2 {
+  margin: 0 42px 10px 0;
+  color: var(--phase-ink);
+  font: 800 clamp(1.32rem, 3vw, 1.8rem)/1.1 var(--phase-display);
+  letter-spacing: -.04em;
+}
+
+.fan-dialog-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.fan-dialog-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+.fan-dialog-tools .tool-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--phase-tint);
+  color: var(--phase-ink);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.fan-dialog-tools .tool-mark img { width: 15px; height: 15px; }
+
+.fan-dialog-copy p {
+  margin: 11px 0;
+  font-size: .88rem;
+  line-height: 1.45;
+  color: var(--phase-muted);
+}
+
+.fan-dialog-outcomes { display: grid; gap: 7px; margin: 0 0 14px; }
+.fan-dialog-outcomes div { display: grid; grid-template-columns: 75px 1fr; gap: 8px; }
+.fan-dialog-outcomes dt, .fan-dialog-outcomes dd { margin: 0; font-size: .78rem; line-height: 1.35; }
+.fan-dialog-outcomes dt { font-weight: 800; }
+
+.fan-plan-link { min-height: 44px; justify-content: center; padding: 10px 14px; font-size: .83rem; }
+
+@media (max-width: 620px) {
+  .fan-dialog {
+    inset: auto 0 0;
+    width: min(100%, 500px);
+    margin: 0 auto;
+  }
+  .fan-dialog-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+  .fan-dialog-art { height: clamp(68px, 17vh, 122px); }
+  .fan-dialog-copy { padding: 4px 1px 0; }
+  .fan-plan-link { width: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fan-dialog::backdrop { animation: fan-backdrop-in .24s ease-out; }
+  .fan-dialog-copy { animation: fan-copy-in .34s cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes fan-backdrop-in { from { opacity: 0; } }
+  @keyframes fan-copy-in { from { opacity: 0; transform: translateY(7px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-fan .fan-stage .fan-card, .fan-card-title { transition: none; }
+}
+
+.fan-dialog[data-closing="true"]::backdrop { opacity: 0; transition: opacity .35s ease; }
+.fan-dialog[data-closing="true"] .fan-dialog-panel { opacity: 0; transition: opacity .25s ease; }
+.project-fan .fan-stage {
+  --scroll-slope: 0%;
+  --scroll-rotation: 0deg;
+  --scroll-shift: 0%;
+  --scroll-rise: 0%;
+}
+.project-fan .fan-deck {
+  transform: translate3d(var(--scroll-shift), var(--scroll-rise), 0)
+    rotateX(var(--fan-y, 0deg)) rotateY(var(--fan-x, 0deg));
+}
+
