@@ -1,0 +1,74 @@
+.site-intro[hidden] { display: none; }
+
+.site-intro {
+  --intro-navy: #102a4c;
+  --intro-cream: #e7cfac;
+  --intro-powder: #dbe5ed;
+  --intro-coral: #f49ca1;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 62%, var(--intro-navy), #0b1223 74%);
+  animation: site-intro-reveal 3s both;
+}
+.site-intro-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 22px);
+  max-width: calc(100% - 36px);
+  animation: site-intro-brand 3s both;
+}
+.site-intro-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 12vw, 86px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 23%;
+  background: #f7f3ff;
+  box-shadow: 0 10px 35px #0b122355;
+}
+.site-intro-mark img { width: 59%; height: auto; display: block; }
+.site-intro-name {
+  font: 850 clamp(1.9rem, 8vw, 4.9rem)/1 "Manrope Variable", system-ui, sans-serif;
+  letter-spacing: -.07em;
+  white-space: nowrap;
+}
+.site-intro-name span { color: #c1afff; }
+.site-intro-wipe {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inset: 0;
+  pointer-events: none;
+}
+.site-intro-wipe i {
+  background: var(--swatch, var(--intro-powder));
+  animation: site-intro-swatch .63s cubic-bezier(.64, 0, .24, 1) var(--swatch-delay, 1.81s) both;
+}
+.site-intro-wipe i:nth-child(2) { --swatch: var(--intro-cream); --swatch-delay: 1.88s; }
+.site-intro-wipe i:nth-child(3) { --swatch: var(--intro-navy); --swatch-delay: 1.95s; }
+.site-intro-wipe i:nth-child(4) { --swatch: var(--intro-coral); --swatch-delay: 2.02s; }
+
+@keyframes site-intro-brand {
+  0% { opacity: 0; transform: translateY(12px) scale(.97); }
+  18%, 80% { opacity: 1; transform: none; }
+  88%, 100% { opacity: 0; transform: translateY(-9px); }
+}
+@keyframes site-intro-swatch {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes site-intro-reveal {
+  0%, 88% { clip-path: inset(0); }
+  100% { clip-path: inset(0 0 100%); }
+}

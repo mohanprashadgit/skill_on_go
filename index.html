@@ -5,13 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SkillOnGo — Practical AI & Software Training</title>
     <link rel="icon" type="image/svg+xml" href="./skillongo.svg" />
+    <link rel="stylesheet" href="/src/components/site-intro.css" />
     <meta
       name="description"
       content="Explore project-based AI, Python and web development courses and workshops for colleges with SkillOnGo, Thoothukudi."
     />
   </head>
   <body style="margin: 0">
+    <div class="site-intro" id="site-intro" aria-hidden="true" hidden>
+      <div class="site-intro-brand">
+        <span class="site-intro-mark"><img src="./skillongo.svg" alt="" width="48" height="48" /></span>
+        <span class="site-intro-name">SkillOn<span>Go</span></span>
+      </div>
+      <div class="site-intro-wipe"><i></i><i></i><i></i><i></i></div>
+    </div>
     <div id="root"></div>
+    <script>
+      if (/^\/(?:index\.html)?$/.test(location.pathname) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const intro = document.getElementById("site-intro");
+        const root = document.getElementById("root");
+        const dismiss = (event) => {
+          if (event.type === "keydown" && event.key !== "Escape") return;
+          intro.hidden = true;
+          root.inert = false;
+          window.removeEventListener("keydown", dismiss);
+        };
+        intro.addEventListener("animationend", (event) => {
+          if (event.target === intro) dismiss(event);
+        });
+        intro.addEventListener("wheel", (event) => event.preventDefault(), { passive: false });
+        window.addEventListener("keydown", dismiss);
+        root.inert = true;
+        intro.hidden = false;
+        setTimeout(() => dismiss({ type: "timeout" }), 3100);
+      }
+    </script>
     <script type="module" src="/src.jsx"></script>
   </body>
 </html>
