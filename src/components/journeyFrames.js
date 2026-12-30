@@ -25,7 +25,7 @@ export function createSequence(canvas, mobile) {
   const loading = new Set();
   const failed = new Set();
   const folder = mobile ? "small" : "wide";
-  const maxDpr = mobile ? 1.25 : 1.5;
+  const maxDpr = 1.5;
   const maxConcurrent = mobile ? 6 : 8;
   let target = 1;
   let direction = 1;
@@ -68,7 +68,7 @@ export function createSequence(canvas, mobile) {
     const iw = image.naturalWidth || image.width;
     const ih = image.naturalHeight || image.height;
     if (!iw || !ih) return;
-    const scale = mobile ? Math.min(width / iw, height / ih) : Math.max(width / iw, height / ih);
+    const scale = Math.max(width / iw, height / ih);
     context.clearRect(0, 0, width, height);
     context.drawImage(image, (width - iw * scale) / 2, (height - ih * scale) / 2, iw * scale, ih * scale);
     canvas.dataset.frame = index;
