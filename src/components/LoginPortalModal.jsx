@@ -51,6 +51,7 @@ export default function LoginPortalModal({
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(adminPage);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [profileCount, setProfileCount] = useState(null);
   const [period, setPeriod] = useState({ preset: "all", from: "", to: "" });
   const [search, setSearch] = useState("");
@@ -74,6 +75,7 @@ export default function LoginPortalModal({
   const [mailLogs, setMailLogs] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [localCourses, setLocalCourses] = useState(courses || []);
+  const [editingCoupon, setEditingCoupon] = useState(false);
   const [couponForm, setCouponForm] = useState({
     code: "",
     courseId: "vibe-coding",
@@ -160,7 +162,7 @@ export default function LoginPortalModal({
       .then((result) => { if (!controller.signal.aborted) setProfileCount(result.count); })
       .catch(() => {});
     return () => controller.abort();
-  }, [adminPage, user, period, refreshing]);
+  }, [adminPage, user, period, refreshVersion]);
 
   async function handleAuthSubmit(e) {
     e.preventDefault();
@@ -233,7 +235,7 @@ export default function LoginPortalModal({
       setMatForm({ title: "", moduleTag: "Day 1", description: "", externalUrl: "", file: null });
       const fileInput = document.getElementById("mat-file-input");
       if (fileInput) fileInput.value = "";
-      await loadDashboard(user);
+      setMaterials(await authService.getMaterials());
     } catch (err) {
       setAuthError(err.message || "Upload failed.");
     } finally {
@@ -243,7 +245,7 @@ export default function LoginPortalModal({
 
   async function handleDeleteMaterial(id) {
     await authService.deleteMaterial(id);
-    await loadDashboard(user);
+    setMaterials((records) => records.filter((material) => material.id !== id));
   }
 
   async function handleAddUpdate(e) {
@@ -251,13 +253,13 @@ export default function LoginPortalModal({
     if (!newUpdate.title.trim()) return;
     await authFetch("./api/updates", { method: "POST", body: JSON.stringify(newUpdate) });
     setNewUpdate({ badge: "Batch Update", date: "", title: "", body: "" });
-    await loadDashboard(user);
+    setUpdates(await authFetch("./api/updates"));
     if (onDataChanged) onDataChanged();
   }
 
   async function handleDeleteUpdate(id) {
     await authFetch(`./api/updates/${encodeURIComponent(id)}`, { method: "DELETE" });
-    await loadDashboard(user);
+    setUpdates((records) => records.filter((update) => update.id !== id));
     if (onDataChanged) onDataChanged();
   }
 
@@ -273,17 +275,18 @@ export default function LoginPortalModal({
       }),
     });
     setCouponForm({ code: "", courseId: "vibe-coding", discountAmount: 500, validUntil: "" });
-    await loadDashboard(user);
+    setEditingCoupon(false);
+    setCoupons(await authFetch("./api/coupons"));
   }
 
   async function handleDeleteCoupon(id) {
     await authFetch(`./api/coupons/${encodeURIComponent(id)}`, { method: "DELETE" });
-    await loadDashboard(user);
+    setCoupons((records) => records.filter((coupon) => coupon.id !== id));
   }
 
   async function handleUpdateCourse(courseObj) {
     await authFetch("./api/courses", { method: "POST", body: JSON.stringify(courseObj) });
-    await loadDashboard(user);
+    setLocalCourses((records) => records.map((course) => course.id === courseObj.id ? courseObj : course));
     if (onDataChanged) onDataChanged();
   }
 
@@ -341,7 +344,7 @@ export default function LoginPortalModal({
       tab: adminTab,
       onTab: (tab) => { setAdminTab(tab); setSearch(""); },
       data: adminData,
-      onRefresh: () => { setAuthError(""); loadDashboard(user); },
+      onRefresh: () => { setAuthError(""); setRefreshVersion((version) => version + 1); loadDashboard(user); },
       refreshing,
       onLogout: handleLogout,
       onPassword: () => setShowChangePwd(true),
@@ -639,10 +642,11 @@ export default function LoginPortalModal({
             {adminTab === "coupons" ? (
               <div>
                 <form className="admin-form" onSubmit={(event) => runAdmin(() => handleAddCoupon(event))}>
-                  <h5>Create Discount Coupon for a Course</h5>
+                  <h5>{editingCoupon ? "Edit coupon" : "Create course coupon"}</h5>
                   <div className="form-row">
                     <input
                       required
+                      readOnly={editingCoupon}
                       placeholder="Coupon code (e.g. EARLYBIRD500) *"
                       value={couponForm.code}
                       onChange={(e) =>
@@ -689,6 +693,10 @@ export default function LoginPortalModal({
                   <button type="submit" className="primary">
                     <Plus size={15} /> Save Coupon
                   </button>
+                  {editingCoupon && <button type="button" onClick={() => {
+                    setEditingCoupon(false);
+                    setCouponForm({ code: "", courseId: "vibe-coding", discountAmount: 500, validUntil: "" });
+                  }}>Cancel edit</button>}
                 </form>
 
                 <div className="admin-list" style={{ marginTop: 16 }}>
@@ -698,9 +706,11 @@ export default function LoginPortalModal({
                         <em className="badge-accent">{c.code}</em>{" "}
                         <strong>₹{c.discountAmount} OFF</strong>
                         <p className="muted-sm">
-                          Course: {c.courseId} • Valid till: {c.validUntil}
+                          {localCourses.find((course) => course.id === c.courseId)?.title || c.courseId} · Valid through {c.validUntil}
+                          {" · "}{!c.active ? "Inactive" : c.validUntil < new Date().toISOString().slice(0, 10) ? "Expired" : "Active"}
                         </p>
                       </div>
+                      <button type="button" onClick={() => { setCouponForm(c); setEditingCoupon(true); }}>Edit coupon</button>
                       <button
                         className="secondary btn-sm"
                         aria-label="Delete coupon"
@@ -746,9 +756,15 @@ export default function LoginPortalModal({
                   <div className="form-row">
                     <input
                       placeholder="Badge (e.g. Limited Offer)"
+                      aria-label="Announcement category"
+                      list="announcement-categories"
                       value={newUpdate.badge}
                       onChange={(e) => setNewUpdate({ ...newUpdate, badge: e.target.value })}
                     />
+                    <datalist id="announcement-categories">
+                      {[...new Set(["Batch Update", "Limited Offer", "Course Materials", ...updates.map((update) => update.badge)])]
+                        .filter(Boolean).map((label) => <option key={label} value={label} />)}
+                    </datalist>
                     <input
                       placeholder="Date label"
                       value={newUpdate.date}

@@ -243,7 +243,7 @@ export function setToken(token) {
 }
 
 export async function authFetch(url, options = {}) {
-  const { serverOnly = false, ...request } = options;
+  const { serverOnly = /^\/admin\/?$/.test(window.location.pathname), ...request } = options;
   const token = getToken();
   if (serverOnly && token.startsWith("demo:") && !url.endsWith("/login")) {
     throw new Error("Sign in with a server account.");

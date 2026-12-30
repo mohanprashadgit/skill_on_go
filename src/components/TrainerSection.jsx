@@ -30,8 +30,14 @@ export default function TrainerSection({ onRegister }) {
             const lift = (clientY - box.top) / box.height - .5;
             currentTarget.style.transform = `perspective(900px) rotateY(${tilt * 9}deg) rotateX(${-lift * 9}deg)`;
           }} onPointerLeave={({ currentTarget }) => currentTarget.style.removeProperty("transform")}>
-            <img className="trainer-workshop-photo" src="./images/trainer/sathish-kumar.jpg"
-              loading="lazy" alt="Sathish Kumar P A — Professor, Ex-TCS, and Founder of SkillOnGo" />
+            <div className="trainer-portrait-stage">
+              <div className="trainer-portrait-title" aria-hidden="true">
+                <span>Welcome to</span>
+                <strong>SkillOnGo</strong>
+              </div>
+              <img className="trainer-workshop-photo" src="./images/trainer/sathish-kumar-cutout.png" width="1448" height="1086"
+                loading="lazy" alt="Sathish Kumar P A — Professor, Ex-TCS, and Founder of SkillOnGo" />
+            </div>
             <ul className="trainer-badges" ref={credentials} aria-label="Professional credentials">
               <li>
                 <div className="credential-logo"><GraduationCap aria-hidden="true" /></div>

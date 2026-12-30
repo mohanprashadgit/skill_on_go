@@ -22,8 +22,9 @@ export function useEditorialMotion(ready) {
         }
       }
       const trainerPhoto = document.querySelector("#trainer .trainer-workshop-photo");
+      const trainerTitle = document.querySelector("#trainer .trainer-portrait-title");
       if (trainerPhoto) {
-        gsap.timeline({
+        const portraitMotion = gsap.timeline({
           scrollTrigger: {
             trigger: "#trainer .trainer-visual",
             start: "top 92%",
@@ -38,6 +39,13 @@ export function useEditorialMotion(ready) {
           )
           .to(trainerPhoto, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.3 })
           .to(trainerPhoto, { x: -80, y: -30, scale: 0.88, rotate: -3, opacity: 0, duration: 0.35, ease: "power2.in" });
+        if (trainerTitle) {
+          portraitMotion
+            .fromTo(trainerTitle,
+              { xPercent: -31, y: 26, scale: .94, opacity: 0 },
+              { xPercent: 0, y: 0, scale: 1, opacity: 1, duration: .35, ease: "power3.out" }, 0)
+            .to(trainerTitle, { xPercent: 19, y: -30, scale: 1.06, opacity: 0, duration: .35, ease: "power2.in" }, .65);
+        }
       }
       const trainerQuote = document.querySelector("#trainer .trainer-quote");
       if (trainerQuote) {

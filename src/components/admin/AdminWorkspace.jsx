@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
-  Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, FileBarChart,
+  Bell, BookOpen, ChartNoAxesCombined, ChevronRight,
   FolderUp, KeyRound, LayoutDashboard, LogOut, Mail, Menu, MessageSquare,
   Moon, RefreshCw, Settings, Sun, Tag, Users, X,
 } from "lucide-react";
@@ -153,7 +153,7 @@ export function AdminRecords({ rows, columns, search = "", actions, onSelect }) 
         <button type="button" onClick={() => setSort({ key, asc: sort.key !== key || !sort.asc })}>{label}{sort.key === key && (sort.asc ? " ↑" : " ↓")}</button>
       </th>)}{(actions || onSelect) && <th>Actions</th>}</tr></thead>
       <tbody>{filtered.slice(shownPage * 12, shownPage * 12 + 12).map((row) => <tr key={row.id}>
-        {columns.map(([label, key, format]) => <td key={key} data-label={label}>{format ? format(row[key], row) : row[key] || "—"}</td>)}
+        {columns.map(([label, key, format]) => <td key={key} data-label={label}>{format ? format(row[key], row) : row[key] ?? "—"}</td>)}
         {(actions || onSelect) && <td>{onSelect && <button type="button" onClick={() => onSelect(row)}>Details</button>}{actions?.(row)}</td>}
       </tr>)}</tbody>
     </table></div>

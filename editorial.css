@@ -340,7 +340,36 @@ html.lenis, html.lenis body { height:auto }
 .project-card-preview img { width: 15px; height: 15px; object-fit: contain; }
 .project-tile:is(:hover,:focus-visible) .project-card-preview { opacity: 1; translate: 0; }
 
+#trainer .trainer-portrait-stage {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  overflow: clip;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--phase-tint), var(--phase-paper) 75%);
+}
+#trainer .trainer-portrait-title {
+  position: absolute;
+  inset: 22% auto auto 4%;
+  z-index: 0;
+  display: grid;
+  justify-items: start;
+  color: var(--phase-ink);
+  text-align: left;
+  font: 900 clamp(1.375rem, 9cqw, 5.2rem)/.96 var(--phase-display);
+  letter-spacing: -.075em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#home #trainer .trainer-portrait-title strong {
+  color: var(--phase-accent);
+  font-size: 1.23em;
+  font-weight: 900;
+}
 #trainer .trainer-workshop-photo {
+  position: relative;
+  z-index: 1;
   display: block; width: 100%; aspect-ratio: 4 / 3; height: auto;
   object-fit: cover; object-position: center 38%; border-radius: 18px; margin-bottom: 14px;
 }

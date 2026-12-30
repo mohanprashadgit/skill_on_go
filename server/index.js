@@ -66,6 +66,10 @@ function requireAuth(req, res, next) {
   return next();
 }
 
+function requireAdminForAdminAccount(req, res, next) {
+  return req.user.role === "admin" ? requireAdmin(req, res, next) : next();
+}
+
 async function requireAdmin(req, res, next) {
   const user = getAuthUser(req);
   if (!user || user.role !== "admin") {
@@ -236,7 +240,7 @@ app.get("/api/auth/me", requireAuth, async (req, res) => {
 });
 
 // ---------- COURSE MATERIALS (ADMIN UPLOAD + STUDENT ACCESS) ----------
-app.get("/api/materials", requireAuth, async (req, res) => {
+app.get("/api/materials", requireAuth, requireAdminForAdminAccount, async (req, res) => {
   try {
     if (req.user.role !== "admin") {
       // Check if student is registered for any course
@@ -662,10 +666,7 @@ app.get("/api/admin/student-count", requireAdmin, async (req, res) => {
   }
 });
 
-app.get("/api/registrations", requireAuth, (req, res, next) => {
-  if (req.user.role === "admin") return requireAdmin(req, res, next);
-  return next();
-}, async (req, res) => {
+app.get("/api/registrations", requireAuth, requireAdminForAdminAccount, async (req, res) => {
   try {
     const isAdmin = req.user.role === "admin";
     const { rows } = isAdmin
@@ -894,6 +895,7 @@ app.post("/api/mail", async (req, res) => {
 });
 
 // ---------- SERVE UPLOADED MATERIALS & STATIC FRONTEND ----------
+app.get(/^\/admin\/$/, (_req, res) => res.redirect("/admin"));
 app.use("/uploads", express.static(uploadDir));
 app.use(express.static(distDir));
 app.use((_req, res) => {
