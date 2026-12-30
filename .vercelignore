@@ -1,0 +1,7 @@
+node_modules
+dist
+walkthrough
+uploads
+graphify-out
+.env
+.env.*
