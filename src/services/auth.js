@@ -222,6 +222,22 @@ async function handleDemoApi(url, options = {}) {
     return { ok: true };
   }
 
+  if (cleanPath.startsWith("/api/admin/student-count") && method === "GET") {
+    const regs = await dbService.getRegistrations();
+    const qs = cleanPath.includes("?") ? cleanPath.split("?")[1] : "";
+    const params = new URLSearchParams(qs);
+    const from = params.get("from") || "";
+    const to = params.get("to") || "";
+    const count = regs.filter((r) => {
+      if (!from && !to) return true;
+      const ts = Date.parse(r.createdAt);
+      if (!Number.isFinite(ts)) return false;
+      const day = new Date(ts).toISOString().slice(0, 10);
+      return (!from || day >= from) && (!to || day <= to);
+    }).length;
+    return { count };
+  }
+
   throw new Error("Request failed (404)");
 }
 
@@ -243,7 +259,7 @@ export function setToken(token) {
 }
 
 export async function authFetch(url, options = {}) {
-  const { serverOnly = /^\/admin\/?$/.test(window.location.pathname), ...request } = options;
+  const { serverOnly = false, ...request } = options;
   const token = getToken();
   if (serverOnly && token.startsWith("demo:") && !url.endsWith("/login")) {
     throw new Error("Sign in with a server account.");
@@ -258,7 +274,9 @@ export async function authFetch(url, options = {}) {
   }
   try {
     const res = await fetch(url, { ...request, headers });
-    if (res.status === 404 && !serverOnly) {
+    const contentType = res.headers.get("content-type") || "";
+    const isSpaHtmlFallback = res.ok && !contentType.includes("application/json");
+    if ((res.status === 404 || res.status === 405 || isSpaHtmlFallback) && !serverOnly) {
       return handleDemoApi(url, options);
     }
     const data = await res.json().catch(() => ({}));

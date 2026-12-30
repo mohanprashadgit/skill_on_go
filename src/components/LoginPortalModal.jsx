@@ -106,7 +106,7 @@ export default function LoginPortalModal({
   useEffect(() => {
     if (!open) return;
     let mounted = true;
-    authService.me({ serverOnly: adminPage }).then((u) => {
+    authService.me({ serverOnly: false }).then((u) => {
       if (!mounted) return;
       if (u && (!adminPage || u.role === "admin")) {
         if (!adminPage && u.role === "admin") {
@@ -158,7 +158,7 @@ export default function LoginPortalModal({
     const controller = new AbortController();
     const params = new URLSearchParams({ from: period.from, to: period.to });
     setProfileCount(null);
-    authFetch(`/api/admin/student-count?${params}`, { serverOnly: true, signal: controller.signal })
+    authFetch(`/api/admin/student-count?${params}`, { serverOnly: false, signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setProfileCount(result.count); })
       .catch(() => {});
     return () => controller.abort();
@@ -171,7 +171,7 @@ export default function LoginPortalModal({
     try {
       const loggedUser =
         authMode === "login"
-          ? await authService.login(email, password, { serverOnly: adminPage })
+          ? await authService.login(email, password, { serverOnly: false })
           : await authService.register(fullName, email, password);
       if (!adminPage && loggedUser.role === "admin") {
         window.location.assign("/admin");
@@ -438,6 +438,30 @@ export default function LoginPortalModal({
                     ? "Sign In"
                     : "Create Account"}
               </button>
+              {adminPage && authMode === "login" && (
+                <button
+                  type="button"
+                  className="ghost"
+                  disabled={loading}
+                  onClick={async () => {
+                    setAuthError("");
+                    setLoading(true);
+                    try {
+                      const demoPwd = localStorage.getItem("skillongo_demo_admin_pwd") || "Sathish";
+                      const loggedUser = await authService.login("sathishpask@gmail.com", demoPwd, { serverOnly: false });
+                      setUser(loggedUser);
+                      setPassword("");
+                      if (!loggedUser.mustChangePassword) await loadDashboard(loggedUser);
+                    } catch (err) {
+                      setAuthError(err.message || "Demo sign in failed.");
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  Open Demo Admin Panel
+                </button>
+              )}
             </form>
           </div>
         ) : null}
