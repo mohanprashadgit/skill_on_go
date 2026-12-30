@@ -1,48 +1,154 @@
 const frameUrl = (folder, index) => `./images/journey/${folder}/frame_${String(index).padStart(3, "0")}.webp`;
 export { frameUrl };
 
+const TOTAL_FRAMES = 240;
+
+// Build a coarse-to-fine keyframe order so fast scrubbing always has a nearby frame ready
+const KEYFRAME_ORDER = (() => {
+  const seen = new Set();
+  const order = [];
+  for (const step of [24, 12, 6, 3, 1]) {
+    for (let i = 1; i <= TOTAL_FRAMES; i += step) {
+      if (!seen.has(i)) {
+        seen.add(i);
+        order.push(i);
+      }
+    }
+  }
+  return order;
+})();
+
 export function createSequence(canvas) {
-  const context = canvas.getContext("2d");
-  const cache = new Map(), loading = new Set(), failed = new Set();
-  let target = 1, direction = 1, raf = 0, dead = false, drawn = "";
-  const folder = innerWidth <= 760 ? "small" : "wide";
+  const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const cache = new Map();
+  const loading = new Set();
+  const failed = new Set();
+  const mobile = innerWidth <= 760;
+  const folder = mobile ? "small" : "wide";
+  const maxDpr = mobile ? 1.25 : 1.5;
+  const maxConcurrent = mobile ? 6 : 8;
+  let target = 1;
+  let direction = 1;
+  let raf = 0;
+  let dead = false;
+  let drawn = "";
+  let keyframeCursor = 0;
+
+  function findNearestCached(goal) {
+    const exact = cache.get(goal);
+    if (exact) return { index: goal, image: exact };
+    let bestIndex = -1;
+    let bestDist = Infinity;
+    for (const k of cache.keys()) {
+      const dist = Math.abs(k - goal);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIndex = k;
+      }
+    }
+    return bestIndex === -1 ? null : { index: bestIndex, image: cache.get(bestIndex) };
+  }
+
   function paint() {
     raf = 0;
     if (!context || !cache.size) return;
-    const index = [...cache.keys()].reduce((a,b) => Math.abs(b-target)<Math.abs(a-target) ? b : a);
-    const image = cache.get(index);
-    const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.5));
-    const height = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 1.5));
-    const key = [width,height,index].join("/");
+    const hit = findNearestCached(target);
+    if (!hit) return;
+    const { index, image } = hit;
+    const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+    const width = Math.round(canvas.clientWidth * dpr);
+    const height = Math.round(canvas.clientHeight * dpr);
+    const key = `${width}/${height}/${index}`;
     if (drawn === key || !width || !height) return;
     drawn = key;
-    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-    const scale = Math.max(width/image.width,height/image.height);
-    context.drawImage(image,(width-image.width*scale)/2,(height-image.height*scale)/2,image.width*scale,image.height*scale);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const iw = image.naturalWidth || image.width;
+    const ih = image.naturalHeight || image.height;
+    if (!iw || !ih) return;
+    const scale = Math.max(width / iw, height / ih);
+    context.drawImage(image, (width - iw * scale) / 2, (height - ih * scale) / 2, iw * scale, ih * scale);
     canvas.dataset.frame = index;
   }
-  function schedule() { if (!raf) raf = requestAnimationFrame(paint); }
-  function preload() {
-    for (const offset of [0,1,-1,2,3,-2,4,5]) {
-      if (loading.size >= 3 || dead) return;
-      const index = target + offset * direction;
-      if (index < 1 || index > 240 || loading.has(index) || cache.has(index) || failed.has(index)) continue;
-      loading.add(index);
-      const img = new Image();
-      img.src = frameUrl(folder,index);
-      img.decode().then(() => {
-        if (dead) return;
-        cache.set(index,img);
-        if (cache.size > 18) cache.delete([...cache.keys()].sort((a,b)=>Math.abs(b-target)-Math.abs(a-target))[0]);
-        schedule();
-      }).catch(()=>failed.add(index)).finally(()=>{loading.delete(index); preload();});
+
+  function schedule() {
+    if (!raf) raf = requestAnimationFrame(paint);
+  }
+
+  function nextFrameToLoad() {
+    const dir = direction || 1;
+    // 1. Prioritize immediate neighborhood around current scroll target
+    for (const offset of [0, 1, -1, 2, -2, 3, 4, -3, 5, 6, 8, -4]) {
+      const idx = target + offset * dir;
+      if (idx >= 1 && idx <= TOTAL_FRAMES && !cache.has(idx) && !loading.has(idx) && !failed.has(idx)) {
+        return idx;
+      }
+    }
+    // 2. Otherwise background-fill coarse-to-fine keyframes across the entire timeline
+    while (keyframeCursor < KEYFRAME_ORDER.length) {
+      const idx = KEYFRAME_ORDER[keyframeCursor++];
+      if (!cache.has(idx) && !loading.has(idx) && !failed.has(idx)) {
+        return idx;
+      }
+    }
+    return 0;
+  }
+
+  function loadFrame(index) {
+    loading.add(index);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = frameUrl(folder, index);
+    const done = () => {
+      if (dead) return;
+      cache.set(index, img);
+      if (Math.abs(index - target) <= 3 || !drawn) schedule();
+    };
+    const finish = () => {
+      loading.delete(index);
+      if (!dead) preload();
+    };
+    if (typeof img.decode === "function") {
+      img.decode().then(done).catch(() => {
+        if (img.complete && img.naturalWidth > 0) done();
+        else failed.add(index);
+      }).finally(finish);
+    } else {
+      img.onload = () => { done(); finish(); };
+      img.onerror = () => { failed.add(index); finish(); };
     }
   }
+
+  function preload() {
+    if (dead) return;
+    while (loading.size < maxConcurrent) {
+      const idx = nextFrameToLoad();
+      if (!idx) break;
+      loadFrame(idx);
+    }
+  }
+
   const resize = new ResizeObserver(schedule);
   resize.observe(canvas);
   preload();
-  return { seek(index) {
-    if (index === target) return;
-    direction = Math.sign(index-target); target = index; schedule(); preload();
-  }, destroy() { dead=true; resize.disconnect(); cancelAnimationFrame(raf); cache.clear(); } };
+
+  return {
+    seek(index) {
+      const clamped = Math.max(1, Math.min(TOTAL_FRAMES, index));
+      if (clamped === target) return;
+      direction = Math.sign(clamped - target) || direction;
+      target = clamped;
+      schedule();
+      preload();
+    },
+    destroy() {
+      dead = true;
+      resize.disconnect();
+      cancelAnimationFrame(raf);
+      cache.clear();
+      loading.clear();
+    },
+  };
 }

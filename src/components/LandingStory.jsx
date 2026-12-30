@@ -45,13 +45,19 @@ export default function LandingStory({onOpenPlan,onEnroll}) {
       update(0);
       if (conditions.motion) gsap.fromTo(cards[0].querySelector(".journey-content"),{x:-42,opacity:0},{x:0,opacity:1,duration:.55,ease:"power3.out",clearProps:"transform,opacity"});
       const screen=node.firstElementChild;
-      const lenis=conditions.motion && new Lenis({wrapper:window,eventsTarget:screen,autoRaf:true,anchors:false,prevent:el=>!!el.closest('[role="dialog"]')});
-      const tween=conditions.motion && gsap.to(state,{progress:1,ease:"none",onUpdate:()=>update(state.progress),scrollTrigger:{trigger:node,start:"top top",end:()=>"+="+(node.offsetHeight-screen.offsetHeight),scrub:.16,invalidateOnRefresh:true}});
+      const lenis=conditions.motion && new Lenis({wrapper:window,eventsTarget:screen,autoRaf:false,anchors:false,prevent:el=>!!el.closest('[role="dialog"]')});
+      const onTick=lenis && ((time)=>lenis.raf(time*1000));
+      if(lenis){
+        lenis.on("scroll",ScrollTrigger.update);
+        gsap.ticker.add(onTick);
+        gsap.ticker.lagSmoothing(0);
+      }
+      const tween=conditions.motion && gsap.to(state,{progress:1,ease:"none",onUpdate:()=>update(state.progress),scrollTrigger:{trigger:node,start:"top top",end:()=>"+="+(node.offsetHeight-screen.offsetHeight),scrub:true,invalidateOnRefresh:true}});
       jump.current=i=>{
         const p=i===0?0:i===4?1:Math.max(0,(cues[i]+.07-.062)/.938);
         if(tween){const {start,end}=tween.scrollTrigger;lenis.scrollTo(start+(end-start)*p,{duration:.55});}else update(p);
       };
-      return ()=>{sequence && sequence.destroy();lenis && lenis.destroy();jump.current=null;};
+      return ()=>{sequence && sequence.destroy();if(onTick)gsap.ticker.remove(onTick);lenis && lenis.destroy();jump.current=null;};
     });
     return ()=>media.revert();
   },[]);
