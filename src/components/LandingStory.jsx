@@ -3,7 +3,7 @@ import { Lightbulb, Sparkles, Code2, TrendingUp, ArrowUpRight, ArrowDown } from 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { createSequence, frameUrl } from "./journeyFrames";
+import { compactJourney, createSequence, frameUrl } from "./journeyFrames";
 import "./landing-story.css";
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,8 +20,8 @@ export default function LandingStory({onOpenPlan,onEnroll}) {
   useLayoutEffect(()=>{
     const node=root.current, cards=[...node.querySelectorAll("article")], buttons=[...node.querySelectorAll("nav button")];
     const media=gsap.matchMedia();
-    media.add({motion:"(prefers-reduced-motion:no-preference)", reduced:"(prefers-reduced-motion:reduce)"},({conditions})=>{
-      const sequence=conditions.motion && createSequence(node.querySelector("canvas"));
+    media.add({motion:"(prefers-reduced-motion:no-preference)", reduced:"(prefers-reduced-motion:reduce)", compact:compactJourney},({conditions})=>{
+      const sequence=conditions.motion && createSequence(node.querySelector("canvas"), conditions.compact);
       const timeline=gsap.timeline({paused:true});
       const state={progress:0};
       let active=-1;
@@ -68,7 +68,7 @@ export default function LandingStory({onOpenPlan,onEnroll}) {
     e.currentTarget.style.setProperty("--dy",reset?"0px":((e.clientY-box.top)/box.height-.5)*10+"px");
   }
   return <section className="journey" ref={root} aria-label="Your learning journey"><div className="journey-screen" onPointerMove={pointer} onPointerLeave={e=>pointer(e,true)}>
-    <div className="journey-art"><picture><source media="(max-width:760px)" srcSet={frameUrl("small",1)}/><img src={frameUrl("wide",1)} fetchPriority="high" alt="A sunlit learning studio with an open book on a yellow desk"/></picture><canvas aria-hidden="true"/></div>
+    <div className="journey-art"><picture><source media={compactJourney} srcSet={frameUrl("small",1)}/><img src={frameUrl("wide",1)} fetchPriority="high" alt="A sunlit learning studio with an open book on a yellow desk"/></picture><canvas aria-hidden="true"/></div>
     {scenes.map(([label,line,end,copy,Icon],i)=>{const Heading=i?"h2":"h1";return <article key={label} hidden={i!==0} className={i===1?"right":""}><div className="journey-content">
       <div className="journey-meta"><Icon className="journey-icon" size={20}/> Chapter 0{i+1} / 05</div>
       <Heading>{[line,end].map((row,k)=><span className="line" key={row}>{row.split(" ").map(w=><React.Fragment key={w}><span className="word">{w}</span>{" "}</React.Fragment>)}</span>)}</Heading>

@@ -1,5 +1,6 @@
 const frameUrl = (folder, index) => `./images/journey/${folder}/frame_${String(index).padStart(3, "0")}.webp`;
-export { frameUrl };
+const compactJourney = "(max-width: 760px), (max-width: 1000px) and (orientation: portrait), (max-width: 1000px) and (max-height: 540px)";
+export { compactJourney, frameUrl };
 
 const TOTAL_FRAMES = 240;
 
@@ -18,12 +19,11 @@ const KEYFRAME_ORDER = (() => {
   return order;
 })();
 
-export function createSequence(canvas) {
-  const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
+export function createSequence(canvas, mobile) {
+  const context = canvas.getContext("2d", { desynchronized: true });
   const cache = new Map();
   const loading = new Set();
   const failed = new Set();
-  const mobile = innerWidth <= 760;
   const folder = mobile ? "small" : "wide";
   const maxDpr = mobile ? 1.25 : 1.5;
   const maxConcurrent = mobile ? 6 : 8;
@@ -68,7 +68,8 @@ export function createSequence(canvas) {
     const iw = image.naturalWidth || image.width;
     const ih = image.naturalHeight || image.height;
     if (!iw || !ih) return;
-    const scale = Math.max(width / iw, height / ih);
+    const scale = mobile ? Math.min(width / iw, height / ih) : Math.max(width / iw, height / ih);
+    context.clearRect(0, 0, width, height);
     context.drawImage(image, (width - iw * scale) / 2, (height - ih * scale) / 2, iw * scale, ih * scale);
     canvas.dataset.frame = index;
   }
@@ -147,6 +148,7 @@ export function createSequence(canvas) {
       dead = true;
       resize.disconnect();
       cancelAnimationFrame(raf);
+      delete canvas.dataset.frame;
       cache.clear();
       loading.clear();
     },

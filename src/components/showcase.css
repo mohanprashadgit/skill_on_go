@@ -239,6 +239,9 @@
   .project-runway:has(.project-exhibit[data-open=true]) .project-sticky {position:relative;top:auto}
   .project-runway:has(.project-exhibit[data-open=true])::after {height:0}
 }
+@media (max-width:600px) and (prefers-reduced-motion:no-preference) {
+  .project-runway::after { height: clamp(330px, 52svh, 480px); }
+}
 @media (prefers-reduced-motion:no-preference) {
   #achieve .project-exhibit[data-open=false] .project-card { padding:0; }
   #achieve .project-exhibit[data-open=false] .project-choice {

@@ -567,8 +567,17 @@ html.lenis, html.lenis body { height:auto }
   }
 }
 @media (max-width: 600px) {
+  #home main > .section,
+  #home main > section > .section { padding-block: 22px; }
+  #home .phase-section .heading { margin-bottom: 14px; gap: 10px; }
   #home #trainer .actions > :is(a, button) { flex: 1 1 auto; }
+  #home #trainer .trainer-card { gap: 16px; }
   #home #colleges { padding: clamp(14px, 4vw, 24px); }
+  #home #colleges .workshop-topics details { padding-block: 5px; }
+  #home #faq details { padding-block: 6px; }
+  #home #about .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #home #about .stats-row strong { display: block; font-size: clamp(1.3rem, 5.6vw, 1.75rem); }
+  #home .contact-loop { margin-bottom: 20px; padding-block: 14px; }
   #home .news-stack { padding-right: 24px; }
 }
 @media (max-width: 375px) {
